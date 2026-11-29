@@ -238,7 +238,7 @@
       align-items: center;
       padding: 88px 0 76px;
     }
-    .hero-copy { max-width: 800px; }
+    .hero-copy { max-width: 800px; min-width: 0; }
     .eyebrow {
       display: flex;
       align-items: center;
@@ -306,6 +306,7 @@
       position: relative;
       justify-self: end;
       width: 100%;
+      min-width: 0;
     }
     .schem-frame {
       border: 1px solid var(--line-strong);
