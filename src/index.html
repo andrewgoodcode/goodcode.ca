@@ -209,7 +209,7 @@ scripts_before: site.js
             </svg>
             </div>
           </div>
-          <div class="diagram-tools"><button type="button" class="diagram-zoom" aria-controls="hero-scroll" aria-expanded="false">Zoom in</button><p class="diagram-note">Scroll sideways to read the diagram on a phone. Zoom in to enlarge it.</p></div>
+          <div class="diagram-tools"><label class="diagram-zoom-label" for="hero-zoom">Zoom <input type="range" class="diagram-zoom-slider" id="hero-zoom" data-target="hero-scroll" min="100" max="300" step="25" value="100" aria-label="Diagram zoom"></label><output class="diagram-zoom-value" for="hero-zoom">100%</output><p class="diagram-note">Drag the slider to enlarge the diagram. Scroll sideways to read it on a phone.</p></div>
           <figcaption class="schem-caption">
             <span><span class="fig">FIG. 01</span>&nbsp; OPERATING MODEL</span>
           </figcaption>
