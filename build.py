@@ -26,7 +26,11 @@ Front matter (an HTML comment at the top of each src page):
 
 The stylesheet version is computed from assets/site.css (first 8 of the
 md5), so a stylesheet change needs no manual version edit: rebuild and
-every page picks up the new version.
+every page picks up the new version. Script tags get the same treatment:
+each script URL carries ?v= with the first 8 of that file's md5, so a
+script change reaches returning visitors instead of sitting behind a
+cached copy (a returning browser kept the old site.js after the Dec 2
+slider change, while the versioned stylesheet updated at once).
 
 The header partial is shared, so the build stamps aria-current="page"
 onto the nav link for the current page (desktop and mobile menu alike).
@@ -55,8 +59,17 @@ CURRENT_LINKS = {
 }
 
 
+def asset_version(name):
+    path = os.path.join(ROOT, "assets", name)
+    try:
+        with open(path, "rb") as f:
+            return hashlib.md5(f.read()).hexdigest()[:8]
+    except OSError:
+        raise ValueError("missing script asset %s" % name)
+
+
 def script_tag(name):
-    return '  <script src="/assets/%s" defer></script>' % name
+    return '  <script src="/assets/%s?v=%s" defer></script>' % (name, asset_version(name))
 
 
 def parse_front_matter(text, path):
@@ -141,6 +154,8 @@ def build_page(relpath, css_version):
         "{{OG_DESCRIPTION}}": values.get("og_description") or values["description"],
         "{{CANONICAL}}": values["canonical"],
         "{{CSS_VERSION}}": css_version,
+        "{{NAV_JS_VERSION}}": asset_version("nav.js"),
+        "{{CONSENT_JS_VERSION}}": asset_version("consent.js"),
     }
     for key, value in subs.items():
         out = out.replace(key, value)
