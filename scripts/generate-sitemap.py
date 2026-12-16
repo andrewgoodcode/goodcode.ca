@@ -3,24 +3,39 @@
 
 Usage: python3 scripts/generate-sitemap.py
 Run on every deploy, or by the sitemap workflow in .github/workflows/sitemap.yml.
-The 404 page is excluded. lastmod comes from each file's modification time.
+The 404 page and the src/ build templates are excluded (robots.txt disallows
+/src/; the sitemap must not advertise it). lastmod comes from the last git
+commit touching each file, falling back to the file's modification time.
 """
 import datetime
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://goodcode.ca"
 
+def lastmod_for(path):
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(ROOT), "log", "-1", "--format=%cs", "--",
+             str(path.relative_to(ROOT))],
+            capture_output=True, text=True, timeout=10)
+        date = out.stdout.strip()
+        if out.returncode == 0 and date:
+            return date
+    except Exception:
+        pass
+    return datetime.datetime.fromtimestamp(
+        path.stat().st_mtime, datetime.timezone.utc).date().isoformat()
+
 def page_urls():
     urls = []
     for path in sorted(ROOT.rglob("index.html")):
         rel = path.relative_to(ROOT)
-        if ".git" in rel.parts:
+        if ".git" in rel.parts or rel.parts[0] == "src":
             continue
         url = "/" if str(rel.parent) == "." else "/" + str(rel.parent).replace("\\", "/") + "/"
-        lastmod = datetime.datetime.fromtimestamp(
-            path.stat().st_mtime, datetime.timezone.utc).date().isoformat()
-        urls.append((url, lastmod))
+        urls.append((url, lastmod_for(path)))
     urls.sort(key=lambda u: (u[0] != "/", u[0]))
     return urls
 
